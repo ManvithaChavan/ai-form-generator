@@ -1,0 +1,1195 @@
+====================================================================
+AI FORM GENERATOR — CODE EXPLANATIONS FOR BEGINNERS
+====================================================================
+Project: AI Form Generator
+Stack: React 19 + TypeScript + Vite
+Written for: Frontend fresher (reference guide)
+====================================================================
+
+
+--------------------------------------------------------------------
+HOW THE WHOLE APP STARTS — THE CHAIN OF FILES
+--------------------------------------------------------------------
+
+Your app is a chain. The browser starts at one file, which calls
+the next, which calls the next.
+
+    index.html  →  main.tsx  →  App.tsx  →  HomePage.tsx
+
+Think of it like a relay race. Each file passes the baton to the
+next one.
+
+
+====================================================================
+FILE 1 — index.html
+====================================================================
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+
+This is the only real HTML file in your entire app. When someone
+opens your website, the browser reads this first.
+
+  - <div id="root">
+      This div starts COMPLETELY EMPTY. React will fill it with
+      all your UI later.
+
+  - The <script> tag
+      This tells the browser: "go run main.tsx now."
+      That is how the chain starts.
+
+
+====================================================================
+FILE 2 — src/main.tsx
+====================================================================
+
+    import { StrictMode } from 'react'
+    import { createRoot } from 'react-dom/client'
+    import './index.css'
+    import App from './App.tsx'
+
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    )
+
+This is the ENTRY POINT of your React app. Let's go line by line.
+
+--------------------------------------------------------------------
+
+    import { StrictMode } from 'react'
+    import { createRoot } from 'react-dom/client'
+
+"import" means: go fetch this tool from a library and make it
+available here.
+
+  - StrictMode
+      A wrapper that activates extra warnings during development.
+      It helps you catch bugs early.
+      It does NOTHING in the final production build.
+
+  - createRoot
+      A function from React that says: "take this HTML element
+      and let React control it."
+
+--------------------------------------------------------------------
+
+    import './index.css'
+
+This loads your global CSS file. Unlike JS imports, you don't get
+a variable back — just importing it is enough to apply the styles.
+
+--------------------------------------------------------------------
+
+    import App from './App.tsx'
+
+This brings in your App component. "./" means "in the same folder
+as this file."
+
+--------------------------------------------------------------------
+
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    )
+
+Breaking this apart:
+
+  - document.getElementById('root')
+      Finds that empty <div id="root"> in index.html.
+
+  - ! (exclamation mark)
+      This is TypeScript saying: "I promise this element exists,
+      don't worry." Without it, TypeScript would warn you it might
+      be null (not found).
+
+  - .render(...)
+      Tells React: "put this UI inside that div."
+
+  - <App />
+      This is your App component being used. The < /> syntax is
+      called JSX — it looks like HTML but it is actually JavaScript.
+
+NOTE: You will almost never need to edit this file.
+
+
+====================================================================
+FILE 3 — src/App.tsx
+====================================================================
+
+    import HomePage from './pages/HomePage'
+
+    function App() {
+      return <HomePage />
+    }
+
+    export default App
+
+This file is intentionally simple. It is the ROOT COMPONENT —
+the top of your component tree.
+
+--------------------------------------------------------------------
+
+    import HomePage from './pages/HomePage'
+
+Brings in the HomePage component from the pages folder.
+
+--------------------------------------------------------------------
+
+    function App() {
+      return <HomePage />
+    }
+
+App is a React COMPONENT. A component is just a JavaScript function
+that returns some UI (JSX).
+
+Right now it returns one thing: <HomePage />
+That means "render the HomePage component here."
+
+As the app grows, App.tsx will also handle routing — deciding which
+page to show based on the URL. For now, it always shows HomePage.
+
+--------------------------------------------------------------------
+
+    export default App
+
+"export default" makes App available to be imported by other files.
+Without this line, main.tsx could not do:
+    import App from './App.tsx'
+
+Think of it like making something "public."
+
+
+====================================================================
+FILE 4 — src/pages/HomePage.tsx
+====================================================================
+
+This is where the real work happens. Let's go piece by piece.
+
+--------------------------------------------------------------------
+THE IMPORTS
+--------------------------------------------------------------------
+
+    import { useState } from 'react'
+    import './HomePage.css'
+
+  - useState
+      A React HOOK. A hook is a special function React gives you
+      to add features to your component. useState specifically lets
+      your component REMEMBER a value and update the screen when
+      that value changes.
+
+  - './HomePage.css'
+      Loads the styles for this component.
+
+--------------------------------------------------------------------
+THE COMPONENT FUNCTION
+--------------------------------------------------------------------
+
+    function HomePage() {
+
+This declares a React component called HomePage. Every component
+is a function. React calls this function whenever it needs to draw
+(or re-draw) this piece of UI.
+
+--------------------------------------------------------------------
+useState — THE MOST IMPORTANT CONCEPT
+--------------------------------------------------------------------
+
+    const [topic, setTopic] = useState('')
+
+This is the most important line on the page. Let's break it down.
+
+useState('') creates a STATE VARIABLE.
+State means "a value that the component remembers and that can
+change over time."
+
+  - '' is the INITIAL VALUE — the topic starts as an empty string.
+
+  - useState returns two things, so we use ARRAY DESTRUCTURING
+    [a, b] to name them:
+
+      - topic     → the CURRENT VALUE (what the user has typed)
+      - setTopic  → the FUNCTION TO UPDATE that value
+
+THE RULE OF STATE:
+You NEVER do:   topic = 'something'      (wrong — direct assignment)
+You ALWAYS do:  setTopic('something')    (correct — use the setter)
+
+WHY? When you call setTopic, React knows to re-draw the component
+with the new value. If you change topic directly, React has no idea
+anything changed and the screen won't update.
+
+Think of it like this:
+  topic      = the whiteboard (shows you the current value)
+  setTopic() = the marker (the only way to change what's on the
+               whiteboard)
+
+--------------------------------------------------------------------
+THE handleGenerate FUNCTION
+--------------------------------------------------------------------
+
+    function handleGenerate() {
+      if (!topic.trim()) return
+      console.log('Generating form for:', topic)
+    }
+
+  - topic.trim()
+      Removes spaces from both ends of the string. So if the user
+      typed only spaces, it becomes an empty string "".
+
+  - !topic.trim()
+      The ! flips true/false. So this reads: "if the trimmed topic
+      is empty..."
+
+  - return
+      Exits the function immediately, doing nothing.
+
+  - console.log(...)
+      Prints to the browser's developer console (open with F12,
+      then click the Console tab). This is TEMPORARY. We will
+      replace it with the actual AI call in the next step.
+
+--------------------------------------------------------------------
+THE JSX (THE UI)
+--------------------------------------------------------------------
+
+    return (
+      <main className="home-page">
+        ...
+      </main>
+    )
+
+Everything inside return (...) is JSX — it looks like HTML but it
+is actually JavaScript under the hood.
+
+TWO IMPORTANT DIFFERENCES FROM HTML:
+
+  1. Use "className" instead of "class"
+     (because "class" is a reserved word in JavaScript)
+
+  2. JavaScript expressions go inside { } curly braces
+
+--------------------------------------------------------------------
+
+    <div className="hero-section">
+      <h1 className="title">AI Form Generator</h1>
+      <p className="subtitle">
+        Describe what your form is for, and AI will build it for you.
+      </p>
+    </div>
+
+Plain structure — a div wrapping a heading and a paragraph.
+The className values match the CSS class names in HomePage.css.
+
+--------------------------------------------------------------------
+
+    <label htmlFor="topic-input" className="input-label">
+      What is your form about?
+    </label>
+
+"htmlFor" is JSX's version of HTML's "for" attribute on a label.
+It connects the label to the input with id="topic-input".
+This means clicking the label text focuses the input — good for
+accessibility.
+
+--------------------------------------------------------------------
+
+    <input
+      id="topic-input"
+      type="text"
+      className="topic-input"
+      placeholder="e.g. job application, customer feedback..."
+      value={topic}
+      onChange={(e) => setTopic(e.target.value)}
+    />
+
+This is a CONTROLLED INPUT — the most important pattern in React
+forms.
+
+  - value={topic}
+      The input always shows whatever is in the topic state.
+      React is in control of what the input displays.
+
+  - onChange={(e) => setTopic(e.target.value)}
+      Every time the user types a character, this runs:
+        - e             → the event object (info about what happened)
+        - e.target      → the input element itself
+        - e.target.value → the current text in the input
+        - setTopic(...)  → updates the state with the new text
+
+THE CONTROLLED INPUT FLOW (happens on every keystroke):
+    user types
+      → onChange fires
+        → setTopic updates state
+          → React re-renders
+            → input shows new value
+
+--------------------------------------------------------------------
+
+    <button
+      className="generate-btn"
+      onClick={handleGenerate}
+      disabled={!topic.trim()}
+    >
+      Generate Form
+    </button>
+
+  - onClick={handleGenerate}
+      When the button is clicked, call handleGenerate.
+      IMPORTANT: Notice there are NO parentheses after handleGenerate.
+      If you wrote handleGenerate(), it would run immediately when
+      the component loads, NOT when clicked.
+
+  - disabled={!topic.trim()}
+      This is a DYNAMIC ATTRIBUTE. {...} means "evaluate this
+      JavaScript expression."
+        - If topic is empty   → disabled={true}  → button is greyed out
+        - If topic has text   → disabled={false} → button is active
+
+--------------------------------------------------------------------
+
+    export default HomePage
+
+Makes this component importable by other files. Same concept as
+App.tsx.
+
+
+====================================================================
+FILE 5 — src/index.css (Global Styles)
+====================================================================
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+This is called a CSS RESET. Browsers add default margins and padding
+to elements. This removes all of that so we start from zero.
+
+  - *               → applies to every element
+  - *::before       → also applies to CSS pseudo-elements
+  - *::after        → also applies to CSS pseudo-elements
+  - box-sizing: border-box
+      Changes how width is calculated. By default, padding is added
+      ON TOP of the width. With border-box, padding is included
+      INSIDE the width. This is almost always what you want.
+
+--------------------------------------------------------------------
+
+    body {
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8f9fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+  - font-family
+      Tries fonts in order, uses the first one available on the
+      user's device.
+
+  - #f8f9fa
+      A very light grey background color.
+
+  - 100vh
+      100% of the viewport height (full screen height).
+
+  - -webkit-font-smoothing: antialiased
+      Makes text look sharper on Mac/Chrome.
+
+--------------------------------------------------------------------
+
+    #root {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+The #root div (from index.html) is set to full height and made a
+FLEX CONTAINER. This is what allows HomePage to center its content
+vertically using justify-content: center.
+
+--------------------------------------------------------------------
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+  - cursor: pointer
+      Shows the hand cursor on all buttons. Browsers don't do this
+      by default.
+
+  - font-family: inherit
+      Browsers give inputs and buttons their own ugly default font.
+      "inherit" says: "use whatever font the parent has" — so it
+      uses our clean system font.
+
+
+====================================================================
+FILE 6 — src/pages/HomePage.css (Component Styles)
+====================================================================
+
+    .home-page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+    }
+
+  - flex: 1
+      Stretches this element to fill all available height inside
+      #root (which is a flex container). This is what makes the
+      content vertically centered on the page.
+
+  - align-items: center
+      Centers children HORIZONTALLY.
+
+  - justify-content: center
+      Centers children VERTICALLY.
+
+  - gap: 48px
+      Adds 48px of space between the hero section and the card.
+      Much cleaner than using margin on individual elements.
+
+--------------------------------------------------------------------
+
+    .input-card {
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    }
+
+box-shadow takes: x-offset  y-offset  blur-radius  color
+
+  - 0                  → no horizontal shadow
+  - 4px                → shadow is 4px below the element
+  - 24px               → shadow is blurred/spread by 24px (soft look)
+  - rgba(0,0,0,0.06)   → black at 6% opacity (very subtle)
+
+--------------------------------------------------------------------
+
+    .topic-input:focus {
+      border-color: #6366f1;
+    }
+
+:focus applies when the user clicks into the input (it has focus).
+This changes the border to purple, giving visual feedback that the
+input is active.
+
+--------------------------------------------------------------------
+
+    .topic-input::placeholder {
+      color: #9ca3af;
+    }
+
+::placeholder targets the grey hint text inside the input
+(the "e.g. job application..." text). We make it a lighter grey
+so it looks clearly different from real typed text.
+
+--------------------------------------------------------------------
+
+    .generate-btn:hover:not(:disabled) {
+      background: #4f46e5;
+    }
+
+  - :hover              → applies when mouse is over the button
+  - :not(:disabled)     → but ONLY when the button is NOT disabled
+
+Without ":not(:disabled)", hovering over the greyed-out disabled
+button would also change its color, which would look wrong.
+
+--------------------------------------------------------------------
+
+    .generate-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+  - opacity: 0.45
+      Makes the button 55% transparent (visually greyed out).
+
+  - cursor: not-allowed
+      Shows the "blocked" cursor symbol when you hover over a
+      disabled button.
+
+
+====================================================================
+THE FULL PICTURE IN ONE DIAGRAM
+====================================================================
+
+    index.html
+      └── loads main.tsx
+            ├── loads index.css       (global styles for whole page)
+            └── renders <App />
+                  └── renders <HomePage />
+                        ├── loads HomePage.css   (styles for this page)
+                        ├── useState('') → topic state
+                        └── returns JSX:
+                              ├── <h1>    title
+                              ├── <p>     subtitle
+                              ├── <label> + <input>  ← controlled by topic state
+                              └── <button>  ← disabled when topic is empty
+
+
+====================================================================
+KEY CONCEPTS SUMMARY
+====================================================================
+
+CONCEPT              WHAT IT MEANS
+-----------          -----------------------------------------------
+Component            A JavaScript function that returns UI (JSX)
+JSX                  HTML-like syntax inside JavaScript files
+State (useState)     A value a component remembers across re-renders
+setTopic()           The ONLY correct way to update state
+Controlled Input     An input whose value is always driven by state
+onChange             Event that fires on every keystroke in an input
+onClick              Event that fires when a button is clicked
+export default       Makes a component importable by other files
+import               Brings code from another file into this one
+className            JSX version of HTML's "class" attribute
+htmlFor              JSX version of HTML's "for" attribute on labels
+disabled={expr}      Disables a button when expression is true
+:focus               CSS — applies when an element is clicked/focused
+:hover               CSS — applies when mouse is over an element
+:disabled            CSS — applies when a button is disabled
+:not()               CSS — "but NOT this condition"
+flex: 1              Stretch element to fill remaining space
+gap                  Space between flex children (cleaner than margin)
+box-sizing:          border-box = padding included inside width
+  border-box
+CSS reset            Remove default browser margins/padding
+
+====================================================================
+STEP 2 — EDITABLE FIELDS LIST
+New files: src/components/FieldsList.tsx, src/components/FieldsList.css
+Updated:   src/pages/HomePage.tsx, src/pages/HomePage.css
+====================================================================
+
+
+--------------------------------------------------------------------
+NEW CONCEPT 1 — PROPS (Passing data from parent to child)
+--------------------------------------------------------------------
+
+In React, data flows ONE WAY — from parent DOWN to child.
+A parent component cannot receive data from its child directly.
+Instead, the parent passes data down via PROPS.
+
+    // In HomePage.tsx (the parent)
+    <FieldsList fields={fields} onChange={setFields} />
+
+Here "fields" and "onChange" are props being passed to FieldsList.
+
+    // In FieldsList.tsx (the child)
+    interface Props {
+      fields: FormField[]
+      onChange: (fields: FormField[]) => void
+    }
+
+    function FieldsList({ fields, onChange }: Props) {
+
+"interface Props" is a TypeScript contract that says:
+"this component MUST receive these two things."
+
+  - fields: FormField[]
+      An array of FormField objects. The child reads this to
+      display the list.
+
+  - onChange: (fields: FormField[]) => void
+      A FUNCTION that the child can call to update the parent's
+      state. This is called a CALLBACK PROP.
+      "void" means the function returns nothing.
+
+The { fields, onChange } syntax in the function parameters is
+called DESTRUCTURING — it pulls the props out of the props
+object so we can use them directly by name.
+
+--------------------------------------------------------------------
+WHY WE PASS setFields AS onChange
+--------------------------------------------------------------------
+
+    // In HomePage.tsx
+    <FieldsList fields={fields} onChange={setFields} />
+
+The parent passes its own setFields function as the onChange prop.
+
+So when FieldsList calls:
+    onChange(newArray)
+
+It is actually calling:
+    setFields(newArray)
+
+Which updates the fields state in HomePage.
+React re-renders HomePage, which passes the new fields back
+down to FieldsList as props. The screen updates.
+
+This is the LIFTING STATE UP pattern:
+  - State lives in the PARENT (HomePage)
+  - The child (FieldsList) only reads and requests changes
+  - The parent stays in control of the data
+
+--------------------------------------------------------------------
+NEW CONCEPT 2 — UPDATING ONE ITEM IN AN ARRAY (Array.map)
+--------------------------------------------------------------------
+
+    function handleLabelChange(id: string, newLabel: string) {
+      onChange(
+        fields.map((field) =>
+          field.id === id ? { ...field, label: newLabel } : field
+        )
+      )
+    }
+
+THE RULE: Never mutate state directly. Always create a NEW array.
+
+fields.map(...) goes through every field one by one and returns
+a NEW array. For each field:
+  - If field.id === id  → return a new object with the updated label
+  - Otherwise           → return the field unchanged
+
+{ ...field, label: newLabel } is the SPREAD OPERATOR.
+  - "..." copies ALL existing properties from "field"
+  - "label: newLabel" then OVERRIDES just the label property
+
+Example:
+  Original field:  { id: 'email', label: 'Email', type: 'email', ... }
+  After spread:    { id: 'email', label: 'NEW LABEL', type: 'email', ... }
+
+Everything else stays the same. Only label changes.
+
+--------------------------------------------------------------------
+NEW CONCEPT 3 — DELETING ONE ITEM (Array.filter)
+--------------------------------------------------------------------
+
+    function handleDelete(id: string) {
+      onChange(fields.filter((field) => field.id !== id))
+    }
+
+filter() keeps only the items where the condition is TRUE.
+
+"field.id !== id" means: keep this field only if its id is NOT
+the one we want to delete.
+
+Example with 3 fields:
+  fields = [
+    { id: 'name', ... },
+    { id: 'email', ... },   ← we want to delete this one
+    { id: 'phone', ... },
+  ]
+
+  After filter: [
+    { id: 'name', ... },   ← kept (id !== 'email')
+    { id: 'phone', ... },  ← kept (id !== 'email')
+  ]
+
+The 'email' field is gone. filter does not modify the original
+array — it returns a brand new one.
+
+--------------------------------------------------------------------
+NEW CONCEPT 4 — REORDERING (Array swap)
+--------------------------------------------------------------------
+
+    function handleMoveUp(index: number) {
+      if (index === 0) return
+      const newFields = [...fields]
+      ;[newFields[index - 1], newFields[index]] = [newFields[index], newFields[index - 1]]
+      onChange(newFields)
+    }
+
+Step by step:
+
+  1. if (index === 0) return
+     Guard: the first item can't move further up. Exit early.
+
+  2. const newFields = [...fields]
+     Make a COPY of the array using the spread operator.
+     We never modify the original state directly.
+
+  3. [a, b] = [b, a]
+     This is DESTRUCTURING SWAP — swaps two values in one line.
+     Without this trick, you'd need a temp variable:
+       const temp = newFields[index - 1]
+       newFields[index - 1] = newFields[index]
+       newFields[index] = temp
+     The destructuring version does the same thing in one line.
+
+  4. onChange(newFields)
+     Pass the reordered array to the parent to update state.
+
+NOTE: The semicolon before the [ is intentional.
+JavaScript can sometimes confuse a line starting with [ as
+a continuation of the previous line. The ; prevents that.
+
+--------------------------------------------------------------------
+NEW CONCEPT 5 — useRef (Direct access to a DOM element)
+--------------------------------------------------------------------
+
+    const inputRef = useRef<HTMLInputElement>(null)
+
+    // Attached to the input:
+    <input ref={inputRef} ... />
+
+    // Used to focus it:
+    inputRef.current.focus()
+
+useRef gives you a DIRECT REFERENCE to the real HTML element
+on the page.
+
+  - inputRef.current → the actual <input> element in the DOM
+  - .focus()         → moves the cursor into that input
+  - .select()        → selects all text inside it
+
+KEY DIFFERENCE from useState:
+  - Changing a STATE value → component re-renders (screen updates)
+  - Changing a REF value   → NO re-render (just a direct pointer)
+
+useRef is used when you need to reach into the DOM and do
+something that React doesn't handle through props/state —
+like focusing an input programmatically.
+
+--------------------------------------------------------------------
+NEW CONCEPT 6 — useEffect (Run code after screen updates)
+--------------------------------------------------------------------
+
+    useEffect(() => {
+      if (editingId && inputRef.current) {
+        inputRef.current.focus()
+        inputRef.current.select()
+      }
+    }, [editingId])
+
+useEffect runs code AFTER React has finished updating the screen.
+
+The second argument [editingId] is the DEPENDENCY ARRAY.
+It means: "run this effect only when editingId changes."
+
+WHY we need useEffect here:
+  When editingId changes, React re-renders the component.
+  On re-render, the <input> element appears in the DOM for
+  the first time. THEN useEffect fires and focuses it.
+
+  If we tried to focus the input during the render itself,
+  the input wouldn't exist in the DOM yet, and .focus()
+  would fail silently.
+
+  The order is always:
+    1. State changes (editingId gets a value)
+    2. React re-renders (input appears in the DOM)
+    3. useEffect fires (input gets focused)
+
+--------------------------------------------------------------------
+NEW CONCEPT 7 — INLINE EDITING (Toggle between display and edit)
+--------------------------------------------------------------------
+
+    {editingId === field.id ? (
+      <input
+        ref={inputRef}
+        value={field.label}
+        onChange={(e) => handleLabelChange(field.id, e.target.value)}
+        onBlur={() => setEditingId(null)}
+        onKeyDown={handleKeyDown}
+      />
+    ) : (
+      <span onClick={() => setEditingId(field.id)}>
+        {field.label}
+      </span>
+    )}
+
+This is the CONDITIONAL RENDER pattern using a ternary operator.
+
+  ? means "if true, show this"
+  : means "if false, show that"
+
+  - When editingId === field.id → show the <input>
+  - Otherwise                  → show the <span>
+
+  Clicking the <span> sets editingId to this field's id,
+  which triggers the switch to show the input.
+
+  onBlur={() => setEditingId(null)}
+    "blur" fires when the input loses focus (user clicks away).
+    We reset editingId to null, switching back to the label.
+
+  onKeyDown={handleKeyDown}
+    Handles Enter (save and close) and Escape (cancel and close).
+
+--------------------------------------------------------------------
+NEW CONCEPT 8 — COMPONENT SEPARATION
+--------------------------------------------------------------------
+
+Before this step, the fields display was inside HomePage.tsx.
+We moved it into its own file: FieldsList.tsx.
+
+WHY separate components?
+  1. Each component has ONE job (Single Responsibility)
+  2. Easier to read — HomePage is about input, FieldsList is
+     about editing
+  3. Reusable — FieldsList could be used in other pages later
+  4. Easier to debug — problems are isolated to one file
+
+THE RULE OF THUMB:
+  When a section of JSX gets complex, or when it has its own
+  state and logic, it is a sign to extract it into its own
+  component.
+
+--------------------------------------------------------------------
+UPDATED FILE STRUCTURE DIAGRAM
+--------------------------------------------------------------------
+
+    index.html
+      └── loads main.tsx
+            ├── loads index.css            (global styles)
+            └── renders <App />
+                  └── renders <HomePage />
+                        ├── loads HomePage.css
+                        ├── state: topic, fields, loading, error
+                        ├── renders input card (topic + button)
+                        └── renders <FieldsList /> (when fields exist)
+                              ├── loads FieldsList.css
+                              ├── props: fields, onChange
+                              ├── state: editingId (local only)
+                              └── renders each field as editable row
+                                    ├── ↑ ↓ buttons (reorder)
+                                    ├── label / input (rename)
+                                    ├── type badge
+                                    ├── required badge
+                                    └── ✕ button (delete)
+
+
+====================================================================
+UPDATED KEY CONCEPTS SUMMARY (all concepts so far)
+====================================================================
+
+CONCEPT              WHAT IT MEANS
+-----------          -----------------------------------------------
+Component            A JavaScript function that returns UI (JSX)
+JSX                  HTML-like syntax inside JavaScript files
+State (useState)     A value a component remembers across re-renders
+Props                Data passed FROM parent DOWN to child component
+Callback prop        A function passed as a prop so child can update
+                     parent state
+Lifting state up     Keep state in the parent; child only reads/requests
+interface Props      TypeScript contract for what a component expects
+Destructuring        { fields, onChange } — pulls values out of objects
+Spread operator      { ...obj, key: val } — copy object, override one key
+Array.map            Loop array, return NEW array (use for updates)
+Array.filter         Keep only items matching a condition (use for delete)
+Destructuring swap   [a,b]=[b,a] — swap two values in one line
+useRef               Direct pointer to a real DOM element (no re-render)
+useEffect            Run code AFTER the screen updates
+Dependency array     [editingId] — tells useEffect WHEN to run
+onBlur               Event that fires when an element loses focus
+onKeyDown            Event that fires when a key is pressed
+Ternary in JSX       condition ? show this : show that
+Component separation Extract complex sections into their own files
+setTopic()           The ONLY correct way to update state
+Controlled Input     An input whose value is always driven by state
+onChange             Event that fires on every keystroke in an input
+onClick              Event that fires when a button is clicked
+export default       Makes a component importable by other files
+import               Brings code from another file into this one
+className            JSX version of HTML's "class" attribute
+disabled={expr}      Disables a button when expression is true
+async/await          Handle tasks that take time (like API calls)
+try/catch/finally    Error handling — catch failures gracefully
+
+====================================================================
+STEP 3 — LIVE FORM PREVIEW
+New files: src/components/FormPreview.tsx, src/components/FormPreview.css
+Updated:   src/pages/HomePage.tsx, src/pages/HomePage.css
+====================================================================
+
+
+--------------------------------------------------------------------
+NEW CONCEPT 1 — SHARING STATE BETWEEN TWO SIBLINGS
+--------------------------------------------------------------------
+
+FieldsList and FormPreview are SIBLING components — they sit next
+to each other in HomePage. Neither is the parent of the other.
+
+    // In HomePage.tsx
+    <FieldsList fields={fields} onChange={setFields} />
+    <FormPreview fields={fields} topic={topic} />
+
+Both receive the SAME "fields" state from their shared parent.
+
+When the user edits a field label in FieldsList:
+  1. FieldsList calls onChange (which is setFields)
+  2. HomePage's fields state updates
+  3. React re-renders HomePage
+  4. BOTH FieldsList AND FormPreview get the new fields
+  5. FormPreview instantly shows the updated label
+
+This is why "lifting state up" matters. If fields were stored
+inside FieldsList, FormPreview would never know about changes.
+The parent (HomePage) acts as the single source of truth.
+
+MENTAL MODEL:
+  HomePage is like a whiteboard. FieldsList and FormPreview
+  both read from it. Only FieldsList can write to it (via
+  onChange). When it writes, both readers see the update.
+
+--------------------------------------------------------------------
+NEW CONCEPT 2 — DYNAMIC className (conditional CSS classes)
+--------------------------------------------------------------------
+
+    // In HomePage.tsx
+    <main className={`home-page ${fields.length > 0 ? 'has-fields' : ''}`}>
+
+This uses a TEMPLATE LITERAL (backtick string) to build the
+className dynamically.
+
+    fields.length > 0 ? 'has-fields' : ''
+
+  - If there are fields  → className = "home-page has-fields"
+  - If no fields yet     → className = "home-page "
+
+Then in CSS:
+
+    /* default: content centered vertically */
+    .home-page {
+      justify-content: center;
+    }
+
+    /* after generate: content at top instead */
+    .home-page.has-fields {
+      justify-content: flex-start;
+    }
+
+NOTE: .home-page.has-fields (no space between them) means:
+"an element that has BOTH classes at the same time."
+This is different from ".home-page .has-fields" (with a space)
+which would mean a descendant inside .home-page.
+
+WHY we need this:
+  Before generating, the input card looks best centered on the
+  page. After generating, a two-column layout appears below it,
+  so we need to push everything to the top.
+
+--------------------------------------------------------------------
+NEW CONCEPT 3 — TWO-COLUMN LAYOUT (Flexbox side by side)
+--------------------------------------------------------------------
+
+    /* In HomePage.css */
+    .editor-layout {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      max-width: 1160px;
+      align-items: flex-start;
+    }
+
+    .editor-layout > * {
+      flex: 1;
+      min-width: 0;
+    }
+
+  - display: flex
+      Makes the container a flexbox. Its children line up in a ROW
+      by default (left to right).
+
+  - gap: 24px
+      Adds 24px of space between FieldsList and FormPreview.
+
+  - align-items: flex-start
+      By default, flex stretches children to the same height.
+      flex-start makes each panel as tall as its own content.
+      So if FieldsList is short, it won't get stretched.
+
+  - .editor-layout > *
+      The > means DIRECT CHILDREN only. The * means "any element."
+      So this applies to FieldsList and FormPreview.
+
+  - flex: 1
+      Both panels share the available space equally (50% / 50%).
+      If you wrote flex: 2 on one, it would take 2/3 of the space.
+
+  - min-width: 0
+      This is a SUBTLE BUT IMPORTANT rule. Without it, flex items
+      refuse to shrink below their content's natural width. With
+      it, they can shrink freely. Always add this to flex children
+      that contain text or inputs.
+
+--------------------------------------------------------------------
+NEW CONCEPT 4 — @media QUERY (Responsive design)
+--------------------------------------------------------------------
+
+    @media (max-width: 900px) {
+      .editor-layout {
+        flex-direction: column;
+      }
+    }
+
+A media query says: "apply these styles ONLY when this condition
+is true." Here the condition is "screen width is 900px or less"
+— which means a tablet or phone.
+
+  - flex-direction: column
+      Stacks children vertically instead of side by side.
+
+Without this, on a phone the two panels would be squished
+into 50% of a 375px screen — way too narrow.
+
+HOW TO THINK ABOUT RESPONSIVE DESIGN:
+  Write your desktop layout first. Then ask: "on a small screen,
+  how should this stack?" Then write a media query to handle it.
+  The default (no query) is desktop; the @media block overrides
+  only for small screens.
+
+--------------------------------------------------------------------
+NEW CONCEPT 5 — e.preventDefault() (Stopping default browser behavior)
+--------------------------------------------------------------------
+
+    function handleSubmit(e: React.FormEvent) {
+      e.preventDefault()
+      alert('This is a preview — form submitted successfully!')
+    }
+
+When a form is submitted, the browser's DEFAULT behavior is to
+refresh the page and send the form data as a URL query string.
+
+    e.preventDefault()
+
+"e" is the event object. preventDefault() says: "stop the browser
+from doing what it would normally do." This keeps the page from
+reloading, so we can handle the submit in JavaScript ourselves.
+
+You will use e.preventDefault() on EVERY form submit handler
+in React. Without it, the page refreshes and you lose all state.
+
+--------------------------------------------------------------------
+NEW CONCEPT 6 — RENDERING DIFFERENT ELEMENTS BY TYPE
+--------------------------------------------------------------------
+
+    {field.type === 'textarea' ? (
+      <textarea className="preview-input" placeholder={field.placeholder} rows={3} />
+    ) : (
+      <input type={field.type} className="preview-input" placeholder={field.placeholder} />
+    )}
+
+This is conditional rendering based on data. Each field has a
+"type" property (text, email, number, textarea).
+
+For "textarea", we need the <textarea> HTML element (which
+supports multiple lines). For everything else, we use <input>
+and pass the type through.
+
+WHY not just use <input> for everything?
+  <textarea> is a DIFFERENT HTML element from <input>.
+  There is no <input type="textarea">. They behave differently:
+    - <input> is always single-line
+    - <textarea> supports multiple lines and vertical resizing
+
+So we check the type and render the right element.
+
+--------------------------------------------------------------------
+NEW CONCEPT 7 — BUILDING A DYNAMIC TITLE FROM A STRING
+--------------------------------------------------------------------
+
+    const formTitle = topic.charAt(0).toUpperCase() + topic.slice(1) + ' Form'
+
+This turns the user's input (e.g. "job application") into a
+title (e.g. "Job application Form").
+
+  - topic.charAt(0)
+      Gets the first character: "j"
+
+  - .toUpperCase()
+      Makes it uppercase: "J"
+
+  - topic.slice(1)
+      Gets everything EXCEPT the first character: "ob application"
+
+  - + ' Form'
+      Appends the word "Form"
+
+  Final result: "J" + "ob application" + " Form" = "Job application Form"
+
+This is called STRING MANIPULATION — combining and transforming
+text without changing the original state value.
+
+--------------------------------------------------------------------
+UPDATED FILE STRUCTURE DIAGRAM
+--------------------------------------------------------------------
+
+    index.html
+      └── loads main.tsx
+            ├── loads index.css                  (global styles)
+            └── renders <App />
+                  └── renders <HomePage />
+                        ├── loads HomePage.css
+                        ├── state: topic, fields, loading, error
+                        ├── renders hero section + input card
+                        └── (when fields exist) renders editor-layout
+                              ├── <FieldsList />
+                              │     ├── props: fields, onChange
+                              │     ├── state: editingId (local)
+                              │     └── renders editable field rows
+                              └── <FormPreview />
+                                    ├── props: fields, topic
+                                    ├── no state needed (read-only)
+                                    └── renders actual form inputs
+                                          live-updates as user edits
+
+
+====================================================================
+UPDATED KEY CONCEPTS SUMMARY (all concepts so far)
+====================================================================
+
+CONCEPT                  WHAT IT MEANS
+-----------              -----------------------------------------------
+Component                A JavaScript function that returns UI (JSX)
+JSX                      HTML-like syntax inside JavaScript files
+State (useState)         A value a component remembers across re-renders
+Props                    Data passed FROM parent DOWN to child component
+Callback prop            A function passed as a prop so child can update
+                         parent state
+Lifting state up         Keep state in parent; siblings share via parent
+Sibling components       Two components with the same parent; share state
+                         by both receiving it from the parent as props
+interface Props          TypeScript contract for what a component expects
+Destructuring            { fields, onChange } — pulls values out of objects
+Spread operator          { ...obj, key: val } — copy object, override one key
+Array.map                Loop array, return NEW array (use for updates)
+Array.filter             Keep only items matching a condition (use for delete)
+Destructuring swap       [a,b]=[b,a] — swap two values in one line
+useRef                   Direct pointer to a real DOM element (no re-render)
+useEffect                Run code AFTER the screen updates
+Dependency array         [editingId] — tells useEffect WHEN to run
+onBlur                   Event that fires when an element loses focus
+onKeyDown                Event that fires when a key is pressed
+Ternary in JSX           condition ? show this : show that
+Component separation     Extract complex sections into their own files
+Dynamic className        Template literal to toggle CSS classes by state
+.class1.class2           CSS — element has BOTH classes simultaneously
+flex-direction: row      Children side by side (default flex direction)
+flex-direction: column   Children stacked vertically
+flex: 1                  Share available space equally with other flex: 1
+min-width: 0             Allows flex children to shrink below content size
+align-items: flex-start  Each child as tall as its own content
+@media query             Apply styles only when screen condition is met
+e.preventDefault()       Stop browser's default behavior (e.g. page refresh)
+String manipulation      charAt, toUpperCase, slice — build strings from data
+setTopic()               The ONLY correct way to update state
+Controlled Input         An input whose value is always driven by state
+onChange                 Event that fires on every keystroke in an input
+onClick                  Event that fires when a button is clicked
+export default           Makes a component importable by other files
+import                   Brings code from another file into this one
+className                JSX version of HTML's "class" attribute
+disabled={expr}          Disables a button when expression is true
+async/await              Handle tasks that take time (like API calls)
+try/catch/finally        Error handling — catch failures gracefully
+
+
+====================================================================
+END OF EXPLANATIONS
+====================================================================

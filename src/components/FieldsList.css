@@ -1,0 +1,246 @@
+.fields-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 32px;
+  width: 100%;
+  max-width: 560px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+.fields-header {
+  margin-bottom: 20px;
+}
+
+.fields-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.fields-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.reset-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6366f1;
+  background: none;
+  border: 1px solid #6366f1;
+  border-radius: 8px;
+  padding: 4px 12px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.reset-btn:hover {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+.fields-hint {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.fields-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  transition: border-color 0.15s;
+}
+
+.field-item:hover {
+  border-color: #d1d5db;
+}
+
+/* Order buttons */
+
+.field-order {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.order-btn {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  background: #e5e7eb;
+  color: #6b7280;
+  border: none;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.order-btn:hover:not(:disabled) {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+.order-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Field info */
+
+.field-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a2e;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin-left: -4px;
+  transition: background 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-label:hover {
+  background: #ede9fe;
+  color: #6366f1;
+}
+
+.field-label-input {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a2e;
+  border: 1px solid #6366f1;
+  border-radius: 6px;
+  padding: 2px 8px;
+  outline: none;
+  width: 100%;
+  background: #ffffff;
+}
+
+.field-placeholder {
+  font-size: 12px;
+  color: #9ca3af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Badges and delete */
+
+.field-meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.field-type-select {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  background: #ede9fe;
+  color: #6366f1;
+  border: none;
+  border-radius: 20px;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.field-type-select:hover {
+  background: #ddd6fe;
+}
+
+.field-required-toggle {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: none;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+
+.field-required-toggle.is-required {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.field-required-toggle.is-required:hover {
+  background: #fde68a;
+}
+
+.field-required-toggle.is-optional {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+.field-required-toggle.is-optional:hover {
+  background: #e5e7eb;
+  color: #6b7280;
+}
+
+.delete-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  background: transparent;
+  color: #d1d5db;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.delete-btn:hover {
+  background: #fee2e2;
+  color: #ef4444;
+  border-color: #fca5a5;
+}
+
+/* Add field button */
+
+.add-field-btn {
+  margin-top: 14px;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: 2px dashed #d1d5db;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #9ca3af;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.add-field-btn:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+}
